@@ -1,0 +1,33 @@
+import http from 'node:http';
+import worker from '../gateway/worker.mjs';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+let ok=0,bad=0; const t=(n,c)=>{ c?ok++:(bad++,console.log('FALHOU:',n)); };
+const store=new Map(); const KV={get:async(k,tp)=>{const v=store.get(k);return v==null?null:(tp==='json'?JSON.parse(v):v)},put:async(k,v)=>{store.set(k,String(v))}};
+const env={KV,ADMIN_TOKEN:'adm',GOOGLE_PLACES_KEY:'g',ANTHROPIC_KEY:'a'};
+const realFetch=globalThis.fetch;
+globalThis.fetch=async(u,o)=>{ u=String(u); if(u.startsWith('http://127.0.0.1')) return realFetch(u,o);
+  if(u.includes('brasilapi')) return new Response(JSON.stringify({razao_social:'EMPRESA TESTE LTDA',descricao_situacao_cadastral:'ATIVA',qsa:[]}),{status:200});
+  return new Response('{}',{status:500}); };
+const srv=http.createServer(async(req,res)=>{ const chunks=[]; for await(const c of req) chunks.push(c); const body=Buffer.concat(chunks);
+  const r=await worker.fetch(new Request('http://x'+req.url,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:body}),env);
+  res.writeHead(r.status,Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); }).listen(0);
+await new Promise(r=>srv.once('listening',r)); const base='http://127.0.0.1:'+srv.address().port;
+const { Natus, NatusError } = await import('../packages/sdk/index.mjs');
+// SDK
+const s=await Natus.signup('sdk@teste.com',base); t('SDK signup', /^nk_live_/.test(s.chave));
+const n=new Natus({apiKey:s.chave,baseUrl:base});
+t('SDK me', (await n.me()).creditos===500);
+const c=await n.cnpj('11.222.333/0001-81'); t('SDK cnpj', c.razao==='EMPRESA TESTE LTDA' && c.creditos===498);
+let err; try{ await n.cnpj('11222333000180'); }catch(e){err=e;} t('SDK erro tipado', err instanceof NatusError && err.status===400 && err.codigo==='cnpj_invalido');
+let err2; try{ await new Natus({apiKey:'nk_live_'+'0'.repeat(40),baseUrl:base}).me(); }catch(e){err2=e;} t('SDK chave inválida → 401', err2 && err2.status===401);
+// MCP por stdio
+const tr=new StdioClientTransport({command:'node',args:['packages/mcp/index.mjs'],env:{...process.env,NATUS_API_KEY:s.chave,NATUS_API_URL:base}});
+const cl=new Client({name:'teste',version:'1'}); await cl.connect(tr);
+const tools=(await cl.listTools()).tools.map(x=>x.name);
+t('MCP lista 7 ferramentas', tools.length===7 && tools.includes('natus_prospectar') && tools.includes('natus_nao_contatar'));
+const r1=await cl.callTool({name:'natus_saldo',arguments:{}}); t('MCP saldo', JSON.parse(r1.content[0].text).creditos===498);
+const r2=await cl.callTool({name:'natus_consultar_cnpj',arguments:{cnpj:'11222333000181'}}); t('MCP cnpj', JSON.parse(r2.content[0].text).razao==='EMPRESA TESTE LTDA');
+const r3=await cl.callTool({name:'natus_consultar_cnpj',arguments:{cnpj:'11222333000180'}}); t('MCP erro vira isError', r3.isError===true && /inválido/i.test(r3.content[0].text));
+await cl.close(); srv.close();
+console.log(`${ok} ok, ${bad} falhas`); process.exit(bad?1:0);

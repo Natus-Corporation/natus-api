@@ -1,0 +1,22 @@
+name = "natus-api"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+# rota: api.natuscorp.com (crie o registro DNS "api" no Cloudflare e ligue aqui)
+routes = [{ pattern = "api.natuscorp.com", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "807e95a3daf74b0c83e40a681c876165"
+
+[vars]
+LIMITE_MAPS_DIA = "300"      # teto de páginas do Google Maps por dia, somando todos os clientes
+CADASTROS_DIA = "100"        # contas grátis por dia
+CREDITOS_GRATIS = "500"
+LIMITE_POR_MINUTO = "60"
+# Segredos (não coloque aqui): wrangler secret put GOOGLE_PLACES_KEY | ANTHROPIC_KEY | ADMIN_TOKEN

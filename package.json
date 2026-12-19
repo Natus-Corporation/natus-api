@@ -1,0 +1,1 @@
+{ "name": "natus-api", "private": true, "type": "module", "workspaces": ["packages/*"], "scripts": { "test": "node packages/core/test/core.test.mjs && node tests/gateway.test.mjs && node tests/sdk-mcp.test.mjs", "dev": "cd gateway && wrangler dev", "deploy": "cd gateway && wrangler deploy" } }

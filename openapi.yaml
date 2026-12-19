@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: Natus API — Prospecção
+  version: 1.0.0
+  description: |
+    Encontre empresas no Google Maps, leia o site, confirme o CNPJ na Receita e gere a primeira mensagem — por API.
+    Créditos pré-pagos (1 crédito = R$ 0,01). Sem fidelidade. Respeite a LGPD e as regras do WhatsApp: veja /v1/optout.
+servers:
+  - url: https://api.natuscorp.com
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: "Chave no formato nk_live_..." }
+  schemas:
+    Erro:
+      type: object
+      properties: { erro: { type: string }, codigo: { type: string } }
+    Empresa:
+      type: object
+      properties:
+        id: { type: string }
+        nome: { type: string }
+        endereco: { type: string }
+        bairro: { type: string }
+        telefone: { type: string, description: "Vazio quando o número está na lista de não contatar" }
+        nao_contatar: { type: boolean }
+        site: { type: string }
+        maps: { type: string }
+    Cnpj:
+      type: object
+      properties:
+        ok: { type: boolean }
+        cnpj: { type: string }
+        razao: { type: string }
+        fantasia: { type: string }
+        situacao: { type: string, example: ATIVA }
+        abertura: { type: string }
+        porte: { type: string }
+        capital: { type: number }
+        cnae: { type: string }
+        socios: { type: array, items: { type: object, properties: { nome: { type: string }, qual: { type: string } } } }
+        mei: { type: boolean, nullable: true }
+        simples: { type: boolean, nullable: true }
+    Site:
+      type: object
+      properties:
+        ok: { type: boolean }
+        url: { type: string }
+        instagram: { type: array, items: { type: string } }
+        whatsapp: { type: array, items: { type: string } }
+        emails: { type: array, items: { type: string } }
+        cnpjs: { type: array, items: { type: string } }
+        pixel: { type: boolean, description: "Pixel do Meta instalado (anuncia no Meta)" }
+        gads: { type: boolean, description: "Tag do Google Ads instalada" }
+        gtm: { type: boolean }
+        carreiras: { type: boolean, description: "Tem página/aviso de vagas" }
+        motivo: { type: string, description: "Quando ok=false" }
+  responses:
+    SemCreditos: { description: Créditos insuficientes, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+paths:
+  /v1/signup:
+    post:
+      security: []
+      summary: Criar conta e receber 500 créditos grátis
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses:
+        '201': { description: Chave criada (mostrada uma única vez) }
+        '409': { description: E-mail já cadastrado }
+  /v1/me:
+    get:
+      summary: Saldo e tabela de preços
+      responses: { '200': { description: OK } }
+  /v1/cnpj/{cnpj}:
+    get:
+      summary: Consulta CNPJ na Receita (2 créditos)
+      parameters: [ { name: cnpj, in: path, required: true, schema: { type: string }, description: "Com ou sem pontuação" } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Cnpj' } } } }
+        '400': { description: CNPJ inválido }
+        '402': { $ref: '#/components/responses/SemCreditos' }
+        '404': { description: Não encontrado na Receita }
+  /v1/companies/search:
+    post:
+      summary: Busca empresas no Google Maps (60 créditos por página de até 20)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: { type: string, example: clínica odontológica em Niterói RJ }
+                pais: { type: string, description: "Código do país (padrão BR)" }
+                pagina_token: { type: string, description: "proxima_pagina da resposta anterior" }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: object, properties: { empresas: { type: array, items: { $ref: '#/components/schemas/Empresa' } }, proxima_pagina: { type: string, nullable: true }, creditos_gastos: { type: integer }, creditos: { type: integer } } } } }
+        '402': { $ref: '#/components/responses/SemCreditos' }
+  /v1/companies/enrich:
+    post:
+      summary: Lê o site e confirma o CNPJ (5 créditos; só CNPJ = 2)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { site: { type: string, example: clinicasorriso.com.br }, cnpj: { type: string } } } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: object, properties: { site: { $ref: '#/components/schemas/Site' }, cnpj: { $ref: '#/components/schemas/Cnpj' }, cnpjs: { type: array, items: { $ref: '#/components/schemas/Cnpj' } } } } } }
+        '402': { $ref: '#/components/responses/SemCreditos' }
+  /v1/outreach/message:
+    post:
+      summary: Escreve a primeira mensagem de prospecção (10 créditos)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [empresa, oferta]
+              properties:
+                empresa: { type: object, properties: { nome: { type: string }, segmento: { type: string }, cidade: { type: string }, sinais: { type: array, items: { type: string } } } }
+                oferta: { type: string, example: Captação de pacientes por WhatsApp }
+                canal: { type: string, enum: [whatsapp, instagram, email] }
+                tom: { type: string, enum: [direto, consultivo, informal] }
+      responses:
+        '200': { description: OK }
+        '402': { $ref: '#/components/responses/SemCreditos' }
+  /v1/prospect:
+    post:
+      summary: Busca + site + CNPJ (+ mensagem) numa chamada
+      description: "60 créditos da busca + 5 por empresa (+10 por mensagem). Só cobra o que entregou."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: { type: string }
+                limite: { type: integer, minimum: 1, maximum: 20, default: 10 }
+                pais: { type: string }
+                mensagem: { type: object, properties: { oferta: { type: string }, canal: { type: string, enum: [whatsapp, instagram] } } }
+      responses:
+        '200': { description: OK }
+        '402': { $ref: '#/components/responses/SemCreditos' }
+  /v1/optout:
+    post:
+      summary: Marca um telefone como "não contatar" para toda a Natus API (grátis)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [telefone], properties: { telefone: { type: string } } } } } }
+      responses: { '200': { description: OK } }
