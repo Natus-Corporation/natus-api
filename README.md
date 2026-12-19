@@ -14,16 +14,16 @@ Chave grátis com **500 créditos** (≈ 60 empresas com site e CNPJ): `POST /v1
 
 | Pacote | O que é | Licença |
 |---|---|---|
-| [`@natus/core`](packages/core) | Motor aberto: leitor de sites (Instagram, WhatsApp, e-mail, Pixel/Google Ads, vagas), validação e consulta de CNPJ, parser do Google Places, proteção contra SSRF | MIT |
-| [`@natus/sdk`](packages/sdk) | Cliente oficial (Node, Deno, Bun, navegador) | MIT |
-| [`@natus/mcp`](packages/mcp) | Servidor MCP: dá ao Claude as ferramentas de prospecção | MIT |
+| [`@natuscorporate/core`](packages/core) | Motor aberto: leitor de sites (Instagram, WhatsApp, e-mail, Pixel/Google Ads, vagas), validação e consulta de CNPJ, parser do Google Places, proteção contra SSRF | MIT |
+| [`@natuscorporate/sdk`](packages/sdk) | Cliente oficial (Node, Deno, Bun, navegador) | MIT |
+| [`@natuscorporate/mcp`](packages/mcp) | Servidor MCP: dá ao Claude as ferramentas de prospecção | MIT |
 | [`openapi.yaml`](openapi.yaml) | Contrato completo da API | MIT |
 | `gateway/` | Gateway hospedado (chaves, créditos, limites). Referência para quem quiser rodar o próprio | MIT |
 
 ## SDK
 
 ```js
-import { Natus } from "@natus/sdk";
+import { Natus } from "@natuscorporate/sdk";
 const natus = new Natus({ apiKey: process.env.NATUS_API_KEY });
 
 const { empresas } = await natus.search("pet shop em Niterói RJ");
@@ -34,7 +34,7 @@ const { mensagem } = await natus.message({ empresa: { nome: empresas[0].nome }, 
 ## Claude / MCP
 
 ```json
-{ "mcpServers": { "natus": { "command": "npx", "args": ["-y", "@natus/mcp"], "env": { "NATUS_API_KEY": "nk_live_..." } } } }
+{ "mcpServers": { "natus": { "command": "npx", "args": ["-y", "@natuscorporate/mcp"], "env": { "NATUS_API_KEY": "nk_live_..." } } } }
 ```
 
 Depois peça ao Claude: *"Ache 10 escolas de idiomas em Niterói, confirme o CNPJ e escreva a primeira mensagem para cada uma."*
@@ -64,7 +64,7 @@ wrangler secret put ADMIN_TOKEN
 wrangler deploy
 ```
 
-Você paga o Google e a Anthropic direto; o `@natus/core` roda sozinho em qualquer runtime com `fetch`.
+Você paga o Google e a Anthropic direto; o `@natuscorporate/core` roda sozinho em qualquer runtime com `fetch`.
 
 ## Uso responsável
 

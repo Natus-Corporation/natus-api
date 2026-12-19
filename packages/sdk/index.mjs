@@ -1,4 +1,4 @@
-// @natus/sdk — cliente oficial da Natus API (MIT). Node 18+, Deno, Bun e navegadores.
+// @natuscorporate/sdk — cliente oficial da Natus API (MIT). Node 18+, Deno, Bun e navegadores.
 export class NatusError extends Error {
   constructor(status, body) { super((body && body.erro) || "Erro " + status); this.status = status; this.codigo = body && body.codigo; this.detalhes = body; }
 }

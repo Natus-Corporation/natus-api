@@ -1,4 +1,4 @@
-// @natus/core — motor de enriquecimento de empresas da Natus (MIT)
+// @natuscorporate/core — motor de enriquecimento de empresas da Natus (MIT)
 // Extraído do worker de produção da Natus: leitura de site, validação e consulta de CNPJ,
 // parser do Google Places. Roda em Cloudflare Workers, Node 18+, Deno e Bun (só usa fetch).
 

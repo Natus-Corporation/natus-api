@@ -27,7 +27,7 @@ Agora: POST /v1/prospect. [vídeo curto do terminal]
 ## 3. Primeiros 30 dias — o que medir
 - Cadastros, quem gasta os 500 créditos, quem compra o primeiro pacote.
 - Volume mensal dos que pagam (isso decide se "API lucra mais que plataforma").
-- Estrelas e instalações do `@natus/mcp`.
+- Estrelas e instalações do `@natuscorporate/mcp`.
 - Se em 30 dias ninguém pagar: a API vira vitrine, não produto. Não construir RH/análise antes disso.
 
 ## 4. Publicar os pacotes (opcional)

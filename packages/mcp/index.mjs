@@ -5,7 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Natus } from "@natus/sdk";
+import { Natus } from "@natuscorporate/sdk";
 
 const natus = () => new Natus({ baseUrl: process.env.NATUS_API_URL || undefined });
 const ok = d => ({ content: [{ type: "text", text: JSON.stringify(d, null, 2) }] });

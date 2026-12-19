@@ -1,1 +1,18 @@
-{ "name": "@natus/core", "version": "1.0.0", "description": "Motor aberto da Natus: leitura de site, CNPJ e Google Places", "type": "module", "main": "src/index.mjs", "exports": "./src/index.mjs", "license": "MIT", "engines": { "node": ">=18" } }
+{
+  "name": "@natuscorporate/core",
+  "version": "1.0.0",
+  "description": "Motor aberto da Natus: leitura de site, CNPJ e Google Places",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": "./src/index.mjs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Natus-Corporation/natus-api.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://api.natuscorp.com"
+}

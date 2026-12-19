@@ -1,5 +1,5 @@
 // Natus API — gateway hospedado (api.natuscorp.com). Privado: chaves, créditos e limites.
-// O motor (leitura de site, CNPJ, parser do Maps) vem de @natus/core, que é open source.
+// O motor (leitura de site, CNPJ, parser do Maps) vem de @natuscorporate/core, que é open source.
 import { cnpjValido, consultaCNPJ, lerSite, lugaresMaps, mapsCorpo, MAPS_CAMPOS, paisMaps, soDig, setCache } from "../packages/core/src/index.mjs";
 
 // 1 crédito = R$ 0,01. Dá para trocar tudo por variável (PRECO_SEARCH=80, ...).

@@ -100,7 +100,7 @@ header{border-bottom:1px solid var(--line);background:rgba(11,9,11,.78);backdrop
   -d <span class="s">'{"query": "clínica odontológica em Niterói RJ",
        "limite": 1,
        "mensagem": {"oferta": "Captação de pacientes"}}'</span></pre>
-<pre id="p-js" role="tabpanel" aria-labelledby="t-js" hidden><span class="k">import</span> { Natus } <span class="k">from</span> <span class="s">"@natus/sdk"</span>;
+<pre id="p-js" role="tabpanel" aria-labelledby="t-js" hidden><span class="k">import</span> { Natus } <span class="k">from</span> <span class="s">"@natuscorporate/sdk"</span>;
 <span class="k">const</span> natus = <span class="k">new</span> Natus();   <span class="c">// lê NATUS_API_KEY</span>
 
 <span class="k">const</span> r = <span class="k">await</span> natus.prospect(<span class="s">"clínica odontológica em Niterói RJ"</span>, {
@@ -109,7 +109,7 @@ header{border-bottom:1px solid var(--line);background:rgba(11,9,11,.78);backdrop
 });</pre>
 <pre id="p-mcp" role="tabpanel" aria-labelledby="t-mcp" hidden><span class="c">// claude_desktop_config.json</span>
 { <span class="s">"mcpServers"</span>: { <span class="s">"natus"</span>: {
-    <span class="s">"command"</span>: <span class="s">"npx"</span>, <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"@natus/mcp"</span>],
+    <span class="s">"command"</span>: <span class="s">"npx"</span>, <span class="s">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"@natuscorporate/mcp"</span>],
     <span class="s">"env"</span>: { <span class="s">"NATUS_API_KEY"</span>: <span class="s">"nk_live_..."</span> } } } }
 
 <span class="c">// depois, no Claude:</span>
