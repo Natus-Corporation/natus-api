@@ -1,6 +1,6 @@
 {
   "name": "@natuscorporate/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Motor aberto da Natus: leitura de site, CNPJ e Google Places",
   "type": "module",
   "main": "src/index.mjs",

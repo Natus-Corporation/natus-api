@@ -1,6 +1,6 @@
 {
   "name": "@natuscorporate/sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cliente oficial da Natus API (prospecção B2B por API)",
   "type": "module",
   "main": "index.mjs",
